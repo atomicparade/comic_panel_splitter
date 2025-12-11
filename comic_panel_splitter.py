@@ -35,6 +35,10 @@ class Rect:
         """Returns the rect as a list: [x1, y1, x2, y2]."""
         return [self.x1, self.y1, self.x2, self.y2]
 
+    def as_tuple(self) -> tuple[int, int, int, int]:
+        """Returns the rect as a tuple: (x1, y1, x2, y2)."""
+        return (self.x1, self.y1, self.x2, self.y2)
+
     def get_area(self) -> int:
         """Returns the area of the rectangle."""
         return (self.x2 - self.x1) * (self.y2 - self.y1)
@@ -172,18 +176,7 @@ def split_panels(file_path: str, output_directory: str):
 
     for i, panel in enumerate(panels, start=1):
         page_output_path = f"{path_before_ext}_{i:03d}{ext}"
-
-        # Create mask
-        im_mask = Image.new("1", size=(im.width, im.height), color=0)
-
-        draw_mask = ImageDraw.Draw(im_mask)
-        draw_mask.rectangle(panel.as_list(), fill=1)
-
-        im_panel_page = Image.new("RGB", size=(im.width, im.height), color="white")
-
-        im_panel_page.paste(im, mask=im_mask)
-
-        im_panel_page.save(page_output_path)
+        im.crop(panel.as_tuple()).save(page_output_path)
 
 
 def main():
